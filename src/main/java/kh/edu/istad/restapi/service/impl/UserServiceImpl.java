@@ -3,6 +3,7 @@ package kh.edu.istad.restapi.service.impl;
 
 import kh.edu.istad.restapi.dto.UserCreateRequest;
 import kh.edu.istad.restapi.dto.UserResponse;
+import kh.edu.istad.restapi.dto.UserUpdateRequest;
 import kh.edu.istad.restapi.mapper.UseMapper;
 import kh.edu.istad.restapi.model.User;
 import kh.edu.istad.restapi.repository.UserRepository;
@@ -25,32 +26,48 @@ public class UserServiceImpl implements UserService {
     private final UserRepository userRepository;
     private final UseMapper userMapper;
 
+    // Update user by ID
+    @Override
+    public UserResponse updateById(UUID id, UserUpdateRequest userUpdateRequest) {
+
+        User updateUser = userRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "User not found"
+                ));
+
+        updateUser.setName(userUpdateRequest.name());
+        updateUser.setIsActive(userUpdateRequest.isActive());
+        updateUser.setUsername(userUpdateRequest.username());
+
+        User updatedUser = userRepository.save(updateUser);
+
+        return userMapper.userToUserResponse(updatedUser);
+    }
+
     // Create user using DTO
     @Override
     public UserResponse create(UserCreateRequest userCreateRequest) {
-
-        // Map DTO to entity
+        // validate username
+        userRepository.findByUsername(userCreateRequest.username())
+                .ifPresent(user -> {
+                    throw new ResponseStatusException(HttpStatus.CONFLICT, "Username already exists");
+                });
         User user = userMapper
                 .mapUserCreateRequestToUser(userCreateRequest);
 
-        // Use the second create method
         return create(user);
     }
 
-    // Create new user using Entity
+    // Create user using Entity
     @Override
     public UserResponse create(User user) {
 
-        // Make sure this is a new user
         user.setId(null);
-
-        // Set active status
         user.setIsActive(true);
 
-        // Save into database
         User savedUser = userRepository.save(user);
 
-        // Return response DTO
         return userMapper.userToUserResponse(savedUser);
     }
 
@@ -80,16 +97,22 @@ public class UserServiceImpl implements UserService {
 
         return userRepository.findById(id)
                 .map(userMapper::userToUserResponse)
-                .orElseThrow(() ->
-                        new ResponseStatusException(
-                                HttpStatus.NOT_FOUND,
-                                "User not found"
-                        ));
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "User not found"
+                ));
     }
 
-    // Delete user
+    // Delete user by ID
     @Override
     public void deleteById(UUID id) {
+
+        if (!userRepository.existsById(id)) {
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND,
+                    "User not found"
+            );
+        }
 
         userRepository.deleteById(id);
     }

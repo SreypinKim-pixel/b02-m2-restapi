@@ -28,11 +28,7 @@ public class UserInitialization {
         this.userService = userService;
     }
 
-    @ResponseStatus(HttpStatus.CREATED)
-    @PostMapping
-    public UserResponse create (@RequestBody UserCreateRequest userCreateRequest) {
-        return userService.create(userCreateRequest);
-    }
+
     @PostConstruct
     void init() {
         log.info("Initializing user data...");

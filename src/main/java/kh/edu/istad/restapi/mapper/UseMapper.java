@@ -1,13 +1,17 @@
+
 package kh.edu.istad.restapi.mapper;
 
+import kh.edu.istad.restapi.dto.UserCreateRequest;
 import kh.edu.istad.restapi.dto.UserResponse;
 import kh.edu.istad.restapi.model.User;
 import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
 
 @Mapper(componentModel = "spring")
 public interface UseMapper {
 
-    // What is source?
-    // What is target?
     UserResponse userToUserResponse(User user);
+
+    @Mapping(target = "id", ignore = true)
+    User mapUserCreateRequestToUser(UserCreateRequest userCreateRequest);
 }

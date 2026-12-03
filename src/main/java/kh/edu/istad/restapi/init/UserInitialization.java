@@ -1,10 +1,17 @@
 package kh.edu.istad.restapi.init;
 
 import jakarta.annotation.PostConstruct;
+import kh.edu.istad.restapi.dto.UserCreateRequest;
+import kh.edu.istad.restapi.dto.UserResponse;
 import kh.edu.istad.restapi.model.User;
 import kh.edu.istad.restapi.repository.UserRepository;
+import kh.edu.istad.restapi.service.UserService;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.ResponseStatus;
 
 import java.util.UUID;
 
@@ -14,11 +21,18 @@ import static java.util.UUID.randomUUID;
 @Slf4j
 public class UserInitialization {
     private final UserRepository userRepository;
+    private final UserService userService;
 
-    public UserInitialization(UserRepository userRepository) {
+    public UserInitialization(UserRepository userRepository, UserService userService) {
         this.userRepository = userRepository;
+        this.userService = userService;
     }
 
+    @ResponseStatus(HttpStatus.CREATED)
+    @PostMapping
+    public UserResponse create (@RequestBody UserCreateRequest userCreateRequest) {
+        return userService.create(userCreateRequest);
+    }
     @PostConstruct
     void init() {
         log.info("Initializing user data...");

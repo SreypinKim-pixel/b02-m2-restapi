@@ -1,5 +1,6 @@
 package kh.edu.istad.restapi.service.impl;
 
+import kh.edu.istad.restapi.dto.UserCreateRequest;
 import kh.edu.istad.restapi.dto.UserResponse;
 import kh.edu.istad.restapi.mapper.UserMapper;
 import kh.edu.istad.restapi.model.User;
@@ -23,12 +24,41 @@ public class UserServiceImpl implements UserService {
     private final UserRepository userRepository;
     private final UserMapper userMapper;
 
+    @Override
+    public UserResponse create(UserCreateRequest userCreateRequest) {
+        User user = userMapper.mapUserCreateRequestToUser(userCreateRequest);
+        return create(user);
+    }
 
     @Override
-    public Page<UserResponse> getAllUserWithPagination(int pageNumber, int pageSize) {
+    public UserResponse create(User user) {
+        if (userRepository.existsByUsername(user.getUsername())) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Username already exists: " + user.getUsername()
+            );
+        }
+
+        user.setId(null);
+        user.setIsActive(true);
+
+        User savedUser = userRepository.save(user);
+        return userMapper.userToUserResponse(savedUser);
+    }
+
+    @Override
+    public Page<UserResponse> getAllWithPaging(int pageNumber, int pageSize) {
         Pageable pageable = PageRequest.of(pageNumber, pageSize);
         return userRepository.findAll(pageable)
                 .map(userMapper::userToUserResponse);
+    }
+
+    @Override
+    public List<UserResponse> getAll() {
+        return userRepository.findAll()
+                .stream()
+                .map(userMapper::userToUserResponse)
+                .toList();
     }
 
     @Override
@@ -39,5 +69,16 @@ public class UserServiceImpl implements UserService {
                         HttpStatus.NOT_FOUND,
                         "User not found with id: " + id
                 ));
+    }
+
+    @Override
+    public void deleteById(UUID id) {
+        if (!userRepository.existsById(id)) {
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND,
+                    "User not found with id: " + id
+            );
+        }
+        userRepository.deleteById(id);
     }
 }

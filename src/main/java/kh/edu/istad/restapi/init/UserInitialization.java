@@ -1,6 +1,5 @@
 package kh.edu.istad.restapi.init;
 
-
 import jakarta.annotation.PostConstruct;
 import kh.edu.istad.restapi.model.User;
 import kh.edu.istad.restapi.repository.UserRepository;
@@ -33,12 +32,11 @@ public class UserInitialization {
         user3.setUsername("Editor");
         user3.setPassword("ajhahja");
         user3.setIsActive(true);
-        //2. Start saving user into database table
-       if (userRepository.count()== 0) {
-           userRepository.save(user1);
-           userRepository.save(user2);
-           userRepository.save(user3);
-       }
 
+        if (userRepository.count() == 0) {
+            userRepository.save(user1);
+            userRepository.save(user2);
+            userRepository.save(user3);
+        }
     }
 }
